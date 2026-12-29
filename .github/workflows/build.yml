@@ -14,6 +14,7 @@ jobs:
       - name: Build
         run: |
           unzip -o GhostStep-src.zip -d src-build
+          sed -i 's/14.23.5.2847/14.23.5.2860/' src-build/build.gradle
           curl -sSfLo gradle.zip https://services.gradle.org/distributions/gradle-4.9-bin.zip
           unzip -q gradle.zip
           cd src-build
