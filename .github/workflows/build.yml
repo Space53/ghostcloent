@@ -15,10 +15,17 @@ jobs:
         run: |
           unzip -o GhostStep-src.zip -d src-build
           sed -i 's/14.23.5.2847/14.23.5.2860/' src-build/ghoststep_work/build.gradle
-          curl -sSfLo gradle.zip https://services.gradle.org/distributions/gradle-4.9-bin.zip
+          curl -sSfL --retry 5 -o gradle.zip https://services.gradle.org/distributions/gradle-4.9-bin.zip
           unzip -q gradle.zip
           cd src-build/ghoststep_work
-          ../../gradle-4.9/bin/gradle build --no-daemon --stacktrace
+          for i in 1 2 3 4 5; do
+            ../../gradle-4.9/bin/gradle build --no-daemon --stacktrace \
+              -Dorg.gradle.internal.http.connectionTimeout=120000 \
+              -Dorg.gradle.internal.http.socketTimeout=120000 && break
+            if [ $i = 5 ]; then exit 1; fi
+            echo "Сборка не удалась, попытка $i из 5. Повтор через 60 секунд"
+            sleep 60
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: GhostStep
